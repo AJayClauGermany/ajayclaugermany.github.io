@@ -1,0 +1,32 @@
+node_modules
+# Written by `pnpm sync`, which the deploy workflow runs before every build
+/content/projects/*
+!/content/projects/.gitkeep
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+*~lock~
+
+# Env
+.env
+.env.*
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
