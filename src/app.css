@@ -1,0 +1,267 @@
+/* The webfont is linked from app.html, not imported here: an @import inside a
+   stylesheet cannot be discovered until this file has been fetched and parsed,
+   which put the font behind three round trips instead of one. */
+
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/typography';
+
+/* Import custom theme classes */
+@import './lib/theme.css';
+
+@theme {
+	/* The default only: the value in use comes from the font block of
+	   src/lib/config.js, which hooks.server.js writes into every page's head */
+	--default-font-family: 'IBM Plex Sans', 'sans-serif';
+	--font-weight-bold: 600;
+
+	/* Light theme colors (default) */
+	--color-primary: black;
+	--color-background: oklch(97% 0 0); /* neutral-100 */
+	--color-box: white;
+
+	/* Dark theme colors */
+	--color-primary-dark: white;
+	--color-background-dark: oklch(20.5% 0 0); /* neutral-900 */
+	--color-box-dark: oklch(26.9% 0 0); /* neutral-800 */
+}
+
+/* System preference: applies when no manual override (.light) is set */
+@media (prefers-color-scheme: dark) {
+	:root:not(.light) {
+		--color-primary: var(--color-primary-dark);
+		--color-background: var(--color-background-dark);
+		--color-box: var(--color-box-dark);
+		color-scheme: dark;
+	}
+}
+
+/* User forced dark mode via toggle */
+:root.dark {
+	--color-primary: var(--color-primary-dark);
+	--color-background: var(--color-background-dark);
+	--color-box: var(--color-box-dark);
+	color-scheme: dark;
+}
+
+/* Custom utility classes */
+.image-hover-effect {
+	transition: all 0.3s ease-in-out;
+	transform: scale(1);
+}
+
+.image-hover-effect:hover {
+	transform: scale(1.05);
+}
+
+/* A menu item goes bold on hover, and bold text is wider, so hovering one used
+   to shove its neighbours sideways by a pixel or two. Each item now always
+   occupies the width it will have in bold: a hidden copy of the label sits in
+   the same grid cell as the link and sets the width, so only the weight of what
+   you see changes.
+
+   `attr(data-label)` rather than a measured width, because the label is
+   translated and a hard number would be wrong in the other locale. And the theme
+   token rather than 700, because bold here is 600 — a heavier reserve would
+   leave a permanent gap. */
+.ak-nav-item {
+	display: inline-grid;
+}
+
+.ak-nav-item > a,
+.ak-nav-item::after {
+	grid-area: 1 / 1;
+}
+
+.ak-nav-item::after {
+	content: attr(data-label);
+	font-weight: var(--font-weight-bold);
+	height: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* Filter controls are prerendered but inert until Svelte hydrates them, so they
+   carry `disabled` during that window. Say so rather than letting a click
+   silently disappear. */
+.ak-filters :disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+/* The map.
+
+   These are theme tokens again. Under Plan IGN they had to be fixed ink, because
+   that basemap was served grey in both themes and a marker built on
+   --color-primary would have turned white in dark mode and vanished into the
+   tiles. OpenFreeMap ships a light style and a dark one, so the map now turns
+   with the page and everything drawn over it has to turn too. */
+.ak-marker {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 1px solid var(--color-primary);
+	border-radius: 9999px;
+	background: var(--color-box);
+	cursor: pointer;
+	transition: transform 0.2s ease-in-out;
+}
+
+.ak-marker:hover,
+.ak-marker:focus-visible {
+	transform: scale(1.4);
+}
+
+/* Featured projects carry the star inside the disc, exactly as the cards and the
+   list mark them, rather than by a marker that changes colour. Sized here because
+   the raw SVG arrives carrying dimensions of its own, and coloured through
+   `color` because its path is drawn in currentColor. */
+.ak-marker--featured svg {
+	width: 0.875rem;
+	height: 0.875rem;
+	color: var(--color-primary);
+	pointer-events: none;
+}
+
+/* MapLibre ships rounded corners and shadows, which belong to no other surface
+   here. Its stylesheet is imported by the map route and therefore lands after
+   this file, so these are written with two classes rather than one: matching its
+   specificity would leave the winner down to injection order. */
+.maplibregl-ctrl.maplibregl-ctrl-group {
+	border: 1px solid var(--color-primary);
+	border-radius: 0;
+	box-shadow: none;
+	background: var(--color-box);
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-group button {
+	border-radius: 0;
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-group button + button {
+	border-top: 1px solid var(--color-primary);
+}
+
+.maplibregl-popup .maplibregl-popup-content {
+	padding: 0.25rem 0.5rem;
+	border: 1px solid var(--color-primary);
+	border-radius: 0;
+	box-shadow: none;
+	background: var(--color-box);
+	color: var(--color-primary);
+	font-size: 0.875rem;
+}
+
+.maplibregl-popup .maplibregl-popup-tip {
+	display: none;
+}
+
+/* Three classes, not two: the attribution is rendered compact, and MapLibre
+   paints that state white through `.maplibregl-ctrl-attrib.maplibregl-compact`,
+   which ties on specificity and wins on order. Two classes left the bar white
+   with white links on it — legible only where the text was not a link. */
+/* The one rounded surface in a square site, and deliberately so: this bar ends
+   in MapLibre's round ⓘ button, and square corners left a rectangle with a disc
+   stuck on its end. A pill runs into the button instead. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact {
+	border-radius: 9999px;
+	background-color: var(--color-box);
+	color: var(--color-primary);
+	font-size: 0.6875rem;
+}
+
+/* Folded, the container is nothing but the button itself, so it carries no
+   surface of its own — otherwise two discs sit one on the other. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) {
+	background-color: transparent;
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib a {
+	color: var(--color-primary);
+}
+
+/* MapLibre rings its buttons in #0096ff and, on the attribution one, sets
+   `outline: none`, which is what kept the site's own focus ring from ever
+   showing. Both undone so :focus-visible in this file applies here like
+   anywhere else. */
+.maplibregl-ctrl .maplibregl-ctrl-attrib-button:focus,
+.maplibregl-ctrl.maplibregl-ctrl-group button:focus {
+	box-shadow: none;
+}
+
+.maplibregl-ctrl .maplibregl-ctrl-attrib-button:focus-visible,
+.maplibregl-ctrl.maplibregl-ctrl-group button:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+/* MapLibre bakes its icons into dark SVG data URIs, and the only variants it
+   ships are for Windows' forced-colors mode — so on a dark control they go
+   invisible. Inverted rather than replaced, and tested through both mechanisms
+   the palette itself uses: the media query when no choice is stored, the class
+   when the footer toggle has spoken. */
+@media (prefers-color-scheme: dark) {
+	:root:not(.light) .maplibregl-ctrl button .maplibregl-ctrl-icon,
+	:root:not(.light) .maplibregl-ctrl-attrib-button {
+		filter: invert(1);
+	}
+}
+
+:root.dark .maplibregl-ctrl button .maplibregl-ctrl-icon,
+:root.dark .maplibregl-ctrl-attrib-button {
+	filter: invert(1);
+}
+
+/* Keyboard focus has to stay visible. :focus-visible rather than :focus so a
+   mouse click does not leave a ring behind, and --color-primary because it
+   swaps with the theme and stays legible in both. */
+:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+/* The full-width Markdown pages (home, about, legal, privacy) read in a ~65ch
+   column, which on a desktop left the right half of the max-w-7xl main empty.
+   .ak-editorial keeps the running text at reading measure and lets what is not
+   running text — images, and blockquotes as pull quotes — spread into that
+   space. Project pages never carry the class: their article shares the row
+   with the metadata aside, and a breakout would run underneath it. */
+@media (min-width: 64rem) {
+	.ak-editorial {
+		max-width: none;
+	}
+	.ak-editorial > * {
+		max-width: 65ch;
+	}
+	/* marked wraps a lone image in a paragraph of its own */
+	.ak-editorial > p:has(> img:only-child) {
+		max-width: none;
+	}
+	.ak-editorial > p:has(> img:only-child) > img {
+		width: 100%;
+	}
+	.ak-editorial > blockquote {
+		max-width: 90ch;
+		font-size: 1.2em;
+	}
+}
+
+/* Video embeds pasted into Markdown. YouTube and Vimeo snippets come with a
+   fixed 560×315; scaled to the column here, ratio kept — height: auto beats the
+   height attribute. On the editorial pages they spread like the images do. */
+.prose iframe {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	border: 0;
+}
+
+@media (min-width: 64rem) {
+	.ak-editorial > iframe {
+		max-width: none;
+	}
+}
